@@ -11,7 +11,10 @@ mkdir -p "$OUTPUT_DIR"
 # 注入安装包默认启用方案配置
 bash .ci/prepare-schema.sh
 
-WEASEL_VERSION="$(gh release view --repo rime/weasel --json tagName --jq .tagName)"
+if [ -z "${WEASEL_VERSION:-}" ]; then
+  WEASEL_VERSION="$(gh release view --repo rime/weasel --json tagName --jq .tagName)"
+fi
+
 WEASEL_VERSION="${WEASEL_VERSION#v}"
 
 INSTALLER="weasel-${WEASEL_VERSION}.0-installer.exe"
