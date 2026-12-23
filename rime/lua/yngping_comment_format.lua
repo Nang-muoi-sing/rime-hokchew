@@ -108,17 +108,20 @@ function M.func(input, env)
   local composition = context.composition
   local segment = composition:back()
 
-  -- 只处理普通话拼音反查
-  if segment == nil or not segment:has_tag("pinyin") then
-    for cand in input:iter() do
-      yield(cand)
-    end
-    return
-  end
+  local is_pinyin = segment ~= nil and segment:has_tag("pinyin")
+  local is_abc = segment ~= nil and segment:has_tag("abc")
 
   for cand in input:iter() do
     if cand.comment ~= nil and cand.comment ~= "" then
-      local comment = format_comment(cand.comment)
+      local comment = nil
+
+      if is_pinyin then
+        -- 普通话反查
+        comment = format_comment(cand.comment)
+      elseif is_abc then
+        -- 榕拼输入
+        comment = renderer.render_text(cand.comment)
+      end
 
       if comment ~= nil then
         cand:get_genuine().comment = comment
